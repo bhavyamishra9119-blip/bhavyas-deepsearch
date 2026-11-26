@@ -1,21 +1,98 @@
 /**
  * ══════════════════════════════════════════════════════════════════
  * APPLICATION: Bhavya's DeepSearch (app.js)
- * SUBSYSTEM: Autonomous Multi-Hop Web Research & Citation Engine
- * 
- * CORE ARCHITECTURE:
- * 1. 12 Premier Research Providers: Dispatches queries across DeepSeek-R1,
- *    OpenAI o1/GPT-4o, Claude 3.5 Sonnet, Gemini 2.5 Pro, Perplexity Sonar,
- *    Groq LPU, Mistral Large, Qwen 2.5 Max, Cohere Command R+, xAI Grok,
- *    Together AI, and local WebGPU Edge AI.
- * 2. Multi-Hop Hypothesis Formulation: Automatically breaks queries down into
- *    factual sub-questions, historical baselines, and counter-arguments.
- * 3. Verbatim Source Grounding & Citation Links: Annotates findings with
- *    direct academic, web, and documentation hyperlinks.
- * 4. Structured Research Brief Generation: Outputs executive summaries,
- *    comparative benchmark matrices, and conclusion takeaways.
+ * ARCHITECTURE: Bhavya's Multi-Agent Ecosystem Standard
+ *
+ * 📋 MASTER TABLE OF CONTENTS:
+ * 📍 [SECTION 1] - DOM ELEMENT BINDINGS & SEARCH CONFIGURATION
+ *    👉 DOM element selectors, active research models, and search state flags
+ *
+ * 📍 [SECTION 2] - PROVIDER & MODEL REGISTRY (12 PREMIER PROVIDERS)
+ *    👉 DeepSeek-R1, OpenAI, Claude, Gemini, Perplexity, and Groq catalogs
+ *
+ * 📍 [SECTION 3] - MULTI-PROVIDER API KEYS & GLOBAL ECOSYSTEM BRIDGE
+ *    👉 Universal key storage with cross-app fallback resolution
+ *
+ * 📍 [SECTION 4] - AUTONOMOUS MULTI-HOP RESEARCH PIPELINE
+ *    👉 Search query decomposition, live web retrieval, and fact-checking synthesis
+ *
+ * 📍 [SECTION 5] - MARKDOWN, KATEX MATH & PRESENTATION SLIDE ENGINE
+ *    👉 Report compiler, KaTeX formulas, presentation deck builder, and PDF export
+ *
+ * 📍 [SECTION 6] - UI EVENT LISTENERS, SHORTCUTS & DRAFT AUTO-SAVE
+ *    👉 Search input handlers, Ctrl+Enter research trigger, and history viewer
+ *
  * ══════════════════════════════════════════════════════════════════
  */
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL ECOSYSTEM KEY BRIDGE (Pillar 1: Single Source of Truth)
+// Resolves API keys across all 24 apps seamlessly from localStorage
+// ══════════════════════════════════════════════════════════════════
+function getGlobalApiKey(provider) {
+  if (!provider) return '';
+  const p = provider.toLowerCase().trim();
+  const direct = localStorage.getItem('bhavya_global_' + p + '_key');
+  if (direct) return direct;
+  if (p === 'gemini' || p === 'google') {
+    return localStorage.getItem('bhavya_ai_gemini_key') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('tutor_gemini_key') || '';
+  }
+  if (p === 'groq') {
+    return localStorage.getItem('bhavya_ai_groq_key') || localStorage.getItem('bhavya_groq_key') || localStorage.getItem('tutor_groq_key') || '';
+  }
+  if (p === 'openrouter') {
+    return localStorage.getItem('bhavya_ai_openrouter_key') || localStorage.getItem('bhavya_openrouter_key') || localStorage.getItem('tutor_openrouter_key') || '';
+  }
+  if (p === 'openai') {
+    return localStorage.getItem('bhavya_ai_openai_key') || localStorage.getItem('bhavya_openai_key') || localStorage.getItem('tutor_openai_key') || '';
+  }
+  if (p === 'anthropic') {
+    return localStorage.getItem('bhavya_ai_anthropic_key') || localStorage.getItem('tutor_anthropic_key') || '';
+  }
+  return localStorage.getItem('tutor_' + p + '_key') || '';
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+// UNIVERSAL PRODUCTIVITY SHORTCUTS & SESSION PRESERVATION
+// Features: Ctrl+Enter (Execute), Esc (Stop/Dismiss), Draft Auto-Save
+// ══════════════════════════════════════════════════════════════════
+(function initEcosystemProductivity() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('DOMContentLoaded', () => {
+    // 1. Auto-Draft Restore & Persistence
+    const draftKey = 'bhavya_draft_deepsearch';
+    const inputEl = document.getElementById('deepSearchInput') || document.querySelector('textarea, input[type="text"]');
+    if (inputEl) {
+      const savedDraft = localStorage.getItem(draftKey);
+      if (savedDraft && !inputEl.value) {
+        inputEl.value = savedDraft;
+      }
+      inputEl.addEventListener('input', () => {
+        localStorage.setItem(draftKey, inputEl.value);
+      });
+    }
+
+    // 2. Universal Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Ctrl+Enter or Cmd+Enter to execute primary action
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const btn = document.getElementById('btnLaunchResearch') || document.querySelector('.btn-primary, button[type="submit"]');
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
+      // Escape to close active modals
+      if (e.key === 'Escape') {
+        const closeBtn = document.querySelector('.modal.active .close, .modal-close, [data-dismiss="modal"]');
+        if (closeBtn) closeBtn.click();
+      }
+    });
+  });
+})();
+
 
 document.addEventListener('DOMContentLoaded', () => {
   // 12 Curated Premier AI Providers & Their Best Models for Deep Research
