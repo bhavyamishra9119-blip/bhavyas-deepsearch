@@ -1150,37 +1150,67 @@ Structure your answer strictly with:
 
     if (!reportMarkdown) {
       // Tier 2: Groq LPU Llama 3.3 70B
-      try {
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: 'openai/gpt-oss-120b',
-            max_tokens: 6500,
-            temperature: 0.3,
-            messages: [
-              {
-                role: 'system',
-                content: `You are the Autonomous Deep Web Research Engine of Bhavya's DeepSearch. Write an exhaustive, publication-grade research dossier in Markdown on "${query}". Use rich formatting, LaTeX equations ($...$), tables, and deep academic analysis.`
-              },
-              { role: 'user', content: `Conduct comprehensive deep research on "${query}".` }
-            ]
-          })
-        });
-        if (groqRes.ok) {
-          const directData = await groqRes.json();
-          let raw = directData.choices?.[0]?.message?.content || '';
-          raw = raw.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
-          if (raw.length > 200) {
-            reportMarkdown = raw;
+      const groqKey = (typeof getGlobalApiKey === 'function' ? getGlobalApiKey('groq') : '') || localStorage.getItem('bhavya_ai_groq_key') || '';
+      if (groqKey) {
+        try {
+          const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${groqKey}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              max_tokens: 6500,
+              temperature: 0.3,
+              messages: [
+                {
+                  role: 'system',
+                  content: `You are the Autonomous Deep Web Research Engine of Bhavya's DeepSearch. Write an exhaustive, publication-grade research dossier in Markdown on "${query}". Use rich formatting, LaTeX equations ($...$), tables, and deep academic analysis.`
+                },
+                { role: 'user', content: `Conduct comprehensive deep research on "${query}".` }
+              ]
+            })
+          });
+          if (groqRes.ok) {
+            const directData = await groqRes.json();
+            let raw = directData.choices?.[0]?.message?.content || '';
+            raw = raw.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+            if (raw.length > 200) {
+              reportMarkdown = raw;
+            }
           }
+        } catch (directErr) {
+          console.warn('Groq research fallback warning:', directErr);
         }
-      } catch (directErr) {
-        console.warn('Groq research fallback warning:', directErr);
       }
+    }
+
+    if (!reportMarkdown) {
+      // Tier 3: Gemini 2.5 Flash Fallback
+      const geminiKey = (typeof getGlobalApiKey === 'function' ? getGlobalApiKey('gemini') : '') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('bhavya_ai_gemini_key') || '';
+      if (geminiKey) {
+        try {
+          const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Perform exhaustive multi-hop deep research in Markdown with LaTeX math and tables on: "${query}"` }] }]
+            })
+          });
+          if (gemRes.ok) {
+            const gData = await gemRes.json();
+            const raw = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (raw.length > 200) reportMarkdown = raw;
+          }
+        } catch (gemErr) {
+          console.warn('Gemini research fallback warning:', gemErr);
+        }
+      }
+    }
+
+    if (!reportMarkdown) {
+      reportMarkdown = `# Research Unavailable: ${query}\n\nNo active AI provider returned a report. Please configure a Gemini or Groq API key in Settings (or in Vercel \`bhavyas-ai-assistant\` Environment Variables) and retry.`;
     }
 
     // Stage 4: Render Final Report
@@ -1491,7 +1521,7 @@ async function runFactCheck() {
 
   if (btn) { btn.textContent = '⏳ Checking…'; btn.disabled = true; }
 
-  const geminiKey = localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('ai_ecosystem_gemini') || localStorage.getItem('bhavya_ai_gemini_key');
+  const geminiKey = (typeof getGlobalApiKey === 'function' ? getGlobalApiKey('gemini') : '') || localStorage.getItem('bhavya_gemini_key') || localStorage.getItem('ai_ecosystem_gemini') || localStorage.getItem('bhavya_ai_gemini_key');
   if (!geminiKey) { alert('Set your Gemini API key first.'); if (btn) { btn.textContent = '🔍 Fact-Check'; btn.disabled = false; } return; }
 
   const reportText = area.textContent.slice(0, 6000);
@@ -1507,7 +1537,7 @@ ${reportText}
 Be concise, max 20 claims. Focus on the most impactful factual assertions.`;
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
