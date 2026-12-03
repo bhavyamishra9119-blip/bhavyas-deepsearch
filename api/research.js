@@ -13,7 +13,7 @@ function checkServerRateLimit(ip) {
   return entry.count <= 12; // Max 12 deep research queries per minute per IP
 }
 
-// Multi-Provider Deep Web Research Engine supporting 12 Premier Providers
+// Multi-Provider Deep Web Research Engine supporting Free Providers
 export const config = {
   runtime: 'edge'
 };
@@ -21,13 +21,8 @@ export const config = {
 const DEFAULT_GROQ_KEY = process.env.GROQ_API_KEY || process.env.Groq_Key || "";
 const DEFAULT_MISTRAL_KEY = process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "";
 const DEFAULT_GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.Gemini_Key || "";
-const DEFAULT_OPENAI_KEY = process.env.OPENAI_API_KEY || process.env.OpenAI_Key || "";
-const DEFAULT_DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY || process.env.DeepSeek_Key || "";
-const DEFAULT_PERPLEXITY_KEY = process.env.PERPLEXITY_API_KEY || "";
-const DEFAULT_ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "";
+const DEFAULT_OPENROUTER_KEY = process.env.OPENROUTER_API_KEY || process.env.OpenRouter_Key || "";
 const DEFAULT_COHERE_KEY = process.env.COHERE_API_KEY || process.env.Cohere_Key || "";
-const DEFAULT_XAI_KEY = process.env.XAI_API_KEY || "";
-const DEFAULT_TOGETHER_KEY = process.env.TOGETHER_API_KEY || "";
 
 export default async function handler(req) {
   const corsHeaders = {
@@ -50,8 +45,8 @@ export default async function handler(req) {
     const { 
       query, 
       depth = 'comprehensive', 
-      provider = 'deepseek', 
-      model = 'deepseek-r1',
+      provider = 'groq', 
+      model = 'openai/gpt-oss-120b',
       customApiKey = '' 
     } = body || {};
 
@@ -169,8 +164,8 @@ Maintain the highest academic rigor, exhaustive depth, and clear markdown hierar
       }
     }
 
-    // 3. Mistral High-Capacity Technical Fallback
-    if (!reportMarkdown) {
+    // 3. Mistral Codestral Technical Fallback
+    if (!reportMarkdown && DEFAULT_MISTRAL_KEY) {
       try {
         const mistralRes = await fetch('https://api.mistral.ai/v1/chat/completions', {
           method: 'POST',
@@ -179,7 +174,7 @@ Maintain the highest academic rigor, exhaustive depth, and clear markdown hierar
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            model: 'mistral-large-2411',
+            model: 'codestral-latest',
             max_tokens: 4500,
             temperature: 0.3,
             messages: [
@@ -193,11 +188,66 @@ Maintain the highest academic rigor, exhaustive depth, and clear markdown hierar
           let raw = data.choices?.[0]?.message?.content?.trim() || '';
           if (raw.length > 400) {
             reportMarkdown = raw;
-            sourceUsed = 'mistral-large-engine';
+            sourceUsed = 'mistral-codestral-engine';
           }
         }
       } catch (e) {
         console.warn('Mistral fallback error:', e);
+      }
+    }
+
+    // 4. OpenRouter Auto-Free Fallback
+    if (!reportMarkdown && DEFAULT_OPENROUTER_KEY) {
+      try {
+        const orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${DEFAULT_OPENROUTER_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'openrouter/free',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: `Generate full research dossier on "${cleanQuery}" with tables, math formulas, and code.` }
+            ]
+          })
+        });
+        if (orRes.ok) {
+          const data = await orRes.json();
+          let raw = data.choices?.[0]?.message?.content?.trim() || '';
+          if (raw.length > 400) {
+            reportMarkdown = raw;
+            sourceUsed = 'openrouter-free-engine';
+          }
+        }
+      } catch (e) {
+        console.warn('OpenRouter fallback error:', e);
+      }
+    }
+
+    // 5. Google Gemini 2.5 Flash Fallback
+    if (!reportMarkdown && DEFAULT_GEMINI_KEY) {
+      try {
+        const gemRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${DEFAULT_GEMINI_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: `Generate full research dossier on "${cleanQuery}" with tables, math formulas, and code.` }] }],
+            generationConfig: { temperature: 0.25 }
+          })
+        });
+        if (gemRes.ok) {
+          const data = await gemRes.json();
+          let raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          if (raw.length > 400) {
+            reportMarkdown = raw;
+            sourceUsed = 'gemini-2.5-flash-engine';
+          }
+        }
+      } catch (e) {
+        console.warn('Gemini fallback error:', e);
       }
     }
 

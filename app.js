@@ -44,12 +44,6 @@ function getGlobalApiKey(provider) {
   if (p === 'openrouter') {
     return localStorage.getItem('bhavya_ai_openrouter_key') || localStorage.getItem('bhavya_openrouter_key') || localStorage.getItem('tutor_openrouter_key') || '';
   }
-  if (p === 'openai') {
-    return localStorage.getItem('bhavya_ai_openai_key') || localStorage.getItem('bhavya_openai_key') || localStorage.getItem('tutor_openai_key') || '';
-  }
-  if (p === 'anthropic') {
-    return localStorage.getItem('bhavya_ai_anthropic_key') || localStorage.getItem('tutor_anthropic_key') || '';
-  }
   return localStorage.getItem('tutor_' + p + '_key') || '';
 }
 
@@ -95,103 +89,71 @@ function getGlobalApiKey(provider) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 12 Curated Premier AI Providers & Their Best Models for Deep Research
+  // 8 Curated Free AI Providers & Their Best Models for Deep Research
   const RESEARCH_PROVIDERS = [
     {
-      id: 'deepseek',
-      name: 'DeepSeek AI',
-      icon: '🧠',
-      model: 'deepseek-r1',
-      badge: 'Reasoning Leader',
-      desc: 'Multi-step autonomous reasoning, formal mathematical proofs, and deep algorithmic breakdowns.'
-    },
-    {
-      id: 'openai',
-      name: 'OpenAI',
-      icon: '🌌',
-      model: 'o1 / gpt-4o',
-      badge: 'Frontier AI',
-      desc: 'Deep literature synthesis, complex hypothesis testing, and rigorous academic structure.'
-    },
-    {
-      id: 'anthropic',
-      name: 'Anthropic',
-      icon: '⚡',
-      model: 'claude-3-5-sonnet',
-      badge: '200K Context',
-      desc: 'Long-horizon document analysis, circuit design, and dense scientific writing.'
+      id: 'groq',
+      name: 'Groq LPU',
+      icon: '🚀',
+      model: 'openai/gpt-oss-120b',
+      badge: 'Ultra Fast',
+      desc: 'Sub-second LPUs delivering high-throughput 120B parameter deep synthesis.'
     },
     {
       id: 'gemini',
       name: 'Google Gemini',
       icon: '💎',
-      model: 'gemini-2.5-pro',
+      model: 'gemini-2.5-flash',
       badge: 'Web Grounded',
       desc: 'Massive multimodal context with native Google search grounding & real-time discovery.'
     },
     {
-      id: 'perplexity',
-      name: 'Perplexity AI',
-      icon: '🔍',
-      model: 'sonar-reasoning-pro',
-      badge: 'Live Search',
-      desc: 'Real-time multi-source citation engine with continuous web indexing.'
-    },
-    {
-      id: 'groq',
-      name: 'Meta AI / Groq LPU',
-      icon: '🚀',
-      model: 'openai/gpt-oss-120b',
-      badge: 'Ultra Fast',
-      desc: 'Sub-second LPUs delivering high-throughput 70B parameter deep synthesis.'
+      id: 'openrouter',
+      name: 'OpenRouter Free',
+      icon: '🌌',
+      model: 'openrouter/free',
+      badge: 'Auto-Free',
+      desc: 'Zero-cost dynamic gateway automatically selecting top available free reasoning models.'
     },
     {
       id: 'mistral',
       name: 'Mistral AI',
       icon: '🌪️',
-      model: 'mistral-large-2411',
+      model: 'codestral-latest',
       badge: 'Technical Pro',
       desc: 'High-precision engineering breakdowns, circuit theorems, and structured taxonomy.'
     },
     {
-      id: 'qwen',
-      name: 'Alibaba Cloud Qwen',
-      icon: '🏯',
-      model: 'qwen-2.5-max',
-      badge: 'STEM & Math',
-      desc: 'Top-tier STEM benchmark performer across physics, electronics, and algorithms.'
+      id: 'nvidia',
+      name: 'NVIDIA NIM',
+      icon: '⚡',
+      model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+      badge: 'GPU Microservice',
+      desc: 'High-speed Nemotron reasoning and STEM analysis running on NVIDIA NIM clusters.'
+    },
+    {
+      id: 'github',
+      name: 'GitHub Models',
+      icon: '🐙',
+      model: 'openai/gpt-4o-mini',
+      badge: 'GitHub Hosted',
+      desc: 'Fast technical analysis and code synthesis hosted on GitHub Models inference.'
     },
     {
       id: 'cohere',
       name: 'Cohere',
       icon: '📑',
-      model: 'command-r-plus',
+      model: 'command-r-plus-08-2024',
       badge: 'Enterprise RAG',
       desc: 'Grounded retrieval with verbatim source attribution and hallucination resistance.'
     },
     {
-      id: 'xai',
-      name: 'xAI (Grok)',
-      icon: '⚡',
-      model: 'grok-2-latest',
-      badge: 'Real-Time Web',
-      desc: 'Real-time live knowledge synthesis with direct access to global informational trends.'
-    },
-    {
-      id: 'together',
-      name: 'Together AI',
+      id: 'zenmux',
+      name: 'ZenMux',
       icon: '🔮',
-      model: 'qwen-2.5-72b-instruct',
-      badge: 'Open Science',
-      desc: 'Dedicated high-precision scientific compute clusters for academic reporting.'
-    },
-    {
-      id: 'webgpu',
-      name: 'Local WebGPU Edge',
-      icon: '💻',
-      model: 'deepseek-r1-distill-webgpu',
-      badge: '100% Private',
-      desc: 'Runs entirely on your local graphics card inside the browser without sending data to servers.'
+      model: 'z-ai/glm-4.7-flash-free',
+      badge: 'Free Tier',
+      desc: 'Fast multi-topic synthesis and structured reporting on ZenMux free tier.'
     }
   ];
 
@@ -233,8 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnSaveApiKey = document.getElementById('btnSaveApiKey');
 
   let selectedDepth = 'standard';
-  let selectedProviderId = localStorage.getItem('bhavya_deepsearch_provider') || 'deepseek';
-  let selectedModel = localStorage.getItem('bhavya_deepsearch_model') || 'deepseek-r1';
+  let selectedProviderId = localStorage.getItem('bhavya_deepsearch_provider') || 'groq';
+  let selectedModel = localStorage.getItem('bhavya_deepsearch_model') || 'openai/gpt-oss-120b';
   let timerInterval = null;
   let elapsedSeconds = 0;
   let currentReportMarkdown = '';
