@@ -18,14 +18,14 @@ export const config = {
   runtime: 'edge'
 };
 
-const DEFAULT_GROQ_KEY = process.env.GROQ_API_KEY || "";
-const DEFAULT_MISTRAL_KEY = process.env.MISTRAL_API_KEY || "";
-const DEFAULT_GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-const DEFAULT_OPENAI_KEY = process.env.OPENAI_API_KEY || "";
-const DEFAULT_DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY || "";
+const DEFAULT_GROQ_KEY = process.env.GROQ_API_KEY || process.env.Groq_Key || "";
+const DEFAULT_MISTRAL_KEY = process.env.MISTRAL_API_KEY || process.env.Mistral_Key || "";
+const DEFAULT_GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.Gemini_Key || "";
+const DEFAULT_OPENAI_KEY = process.env.OPENAI_API_KEY || process.env.OpenAI_Key || "";
+const DEFAULT_DEEPSEEK_KEY = process.env.DEEPSEEK_API_KEY || process.env.DeepSeek_Key || "";
 const DEFAULT_PERPLEXITY_KEY = process.env.PERPLEXITY_API_KEY || "";
-const DEFAULT_ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || "";
-const DEFAULT_COHERE_KEY = process.env.COHERE_API_KEY || "";
+const DEFAULT_ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || process.env.Anthropic_Key || "";
+const DEFAULT_COHERE_KEY = process.env.COHERE_API_KEY || process.env.Cohere_Key || "";
 const DEFAULT_XAI_KEY = process.env.XAI_API_KEY || "";
 const DEFAULT_TOGETHER_KEY = process.env.TOGETHER_API_KEY || "";
 
